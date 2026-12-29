@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ab557abf68a14fe0267f0a7aa3427eb3a988ded0
+          ref: 5e1790e28d29f5b946a0ff6c10c76ae8c6763f5d
           fetch-depth: 0
           persist-credentials: false
       - uses: extractions/setup-just@4a174aa1487e2bcb3f86a8fe24a05361a4f4fff1
@@ -30,4 +30,12 @@ jobs:
           sudo apt-get install -y xvfb libegl1 libxkbcommon0 libxcb-cursor0 libgl1
           uv pip install pycocotools
       - name: Keep Previous regression tests
-        run: xvfb-run -a just test tests/e2e/keep_prev_test.py -v
+        run: xvfb-run -a just test tests/e2e/keep_prev_test.py tests/unit/_document_test.py -v
+      - name: Test full suite
+        run: xvfb-run -a just test
+      - name: Check lint
+        if: success() || failure()
+        run: just lint
+      - name: Check translation catalogs
+        if: success() || failure()
+        run: just check_translate
