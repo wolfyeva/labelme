@@ -1,5 +1,5 @@
 ---
-name: Verify Keep Previous on macOS 15
+name: Verify Keep Previous on macOS 15 (Intel)
 on:
   push:
     branches: [ci/verify-3225]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 18
     env:
       MPLBACKEND: agg
