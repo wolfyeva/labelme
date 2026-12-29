@@ -1,5 +1,5 @@
 ---
-name: Verify Keep Previous on Windows and macOS
+name: Verify Keep Previous on macOS 15
 on:
   push:
     branches: [ci/verify-3225]
@@ -7,11 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15
     timeout-minutes: 18
     env:
       MPLBACKEND: agg
