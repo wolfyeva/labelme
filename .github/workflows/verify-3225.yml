@@ -1,5 +1,5 @@
 ---
-name: Verify Keep Previous
+name: Verify Keep Previous on Windows and macOS
 on:
   push:
     branches: [ci/verify-3225]
@@ -7,7 +7,11 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     env:
       MPLBACKEND: agg
@@ -25,17 +29,6 @@ jobs:
           python-version: '3.12'
           activate-environment: true
       - run: just setup
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb libegl1 libxkbcommon0 libxcb-cursor0 libgl1
-          uv pip install pycocotools
       - name: Keep Previous regression tests
-        run: xvfb-run -a just test tests/e2e/keep_prev_test.py tests/unit/_document_test.py tests/e2e/last_label_and_restore_test.py -v
-      - name: Test full suite
-        run: xvfb-run -a just test
-      - name: Check lint
-        if: success() || failure()
-        run: just lint
-      - name: Check translation catalogs
-        if: success() || failure()
-        run: just check_translate
+        shell: bash
+        run: just test tests/e2e/keep_prev_test.py tests/unit/_document_test.py tests/e2e/last_label_and_restore_test.py -v
