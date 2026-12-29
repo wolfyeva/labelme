@@ -1,5 +1,5 @@
 ---
-name: Verify Keep Previous on macOS 15 (Intel)
+name: Verify Keep Previous
 on:
   push:
     branches: [ci/verify-3225]
@@ -7,14 +7,14 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
       MPLBACKEND: agg
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: eaf7cdf77f26c3c9cbb940fa59a1c7c0a2f1c31a
+          ref: b1c4d8423e6931bb7bafafacc2e50fec43927ebc
           fetch-depth: 0
           persist-credentials: false
       - uses: extractions/setup-just@4a174aa1487e2bcb3f86a8fe24a05361a4f4fff1
@@ -25,6 +25,17 @@ jobs:
           python-version: '3.12'
           activate-environment: true
       - run: just setup
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libxkbcommon0 libxcb-cursor0 libgl1
+          uv pip install pycocotools
       - name: Keep Previous regression tests
-        shell: bash
-        run: just test tests/e2e/keep_prev_test.py tests/unit/_document_test.py tests/e2e/last_label_and_restore_test.py -v
+        run: xvfb-run -a just test tests/e2e/keep_prev_test.py tests/unit/_document_test.py tests/e2e/last_label_and_restore_test.py -v
+      - name: Test full suite
+        run: xvfb-run -a just test
+      - name: Check lint
+        if: success() || failure()
+        run: just lint
+      - name: Check translation catalogs
+        if: success() || failure()
+        run: just check_translate
